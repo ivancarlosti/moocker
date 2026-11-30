@@ -1,6 +1,8 @@
 # Build context exclusions
 .git
 .github
+docker
 docker/moodledata
+docs
 docs/screenshots/node_modules
 plans
