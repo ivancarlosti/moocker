@@ -11,3 +11,10 @@ services:
     restart: unless-stopped
     extra_hosts:
       - host.docker.internal:host-gateway
+    # Cap the container stdout/stderr (Apache + entrypoint output) so Docker's
+    # json-file driver cannot grow without limit on the host.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

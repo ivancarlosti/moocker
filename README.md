@@ -30,6 +30,7 @@ This project provides a production-ready Docker image for Moodle with the follow
 - **Automatic SSL Proxy detection**: if `MOODLE_URL` uses `https://`, `sslproxy` is enabled automatically, preventing redirect loops behind reverse proxies
 - **External database support**: the application expects an accessible MariaDB instance (local or remote), with no bundled database service in compose
 - **Moodle cron** runs every minute via the system cron daemon (`cron`) to process background tasks: email delivery, automated backups, notifications, RSS feeds, statistics, and other scheduled jobs
+- **Bounded cron log**: `cron.log` is size-checked hourly and force-rotated every 24 hours (10 MB, 3 archives by default) so it can never fill the `moodledata` volume — see [`docs/logging.md`](docs/logging.md)
 
 > The image is automatically published via GitHub Actions to `ghcr.io/ivancarlosti/moocker:latest` whenever a new stable Moodle release is available.
 
@@ -115,10 +116,11 @@ CREATE DATABASE moodledb DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_c
 
 ### 2. Configure Environment Variables
 
-Navigate to the `docker` directory and edit the `.env` file to match your environment:
+Go to the `docker` directory, copy the example environment file and adjust it to match your environment:
 
 ```bash
 cd docker
+cp .env.example .env
 ```
 
 | Variable | Default | Description |
@@ -188,6 +190,31 @@ All variables supported by the container:
 | `MOODLE_DATABASE_PASSWORD` | Yes | `moodlepass` | Database password |
 | `MOODLE_URL` | No | `http://localhost:8080` | Public Moodle URL |
 | `MOODLE_SSLPROXY` | No | auto | Forces `sslproxy` (`true`/`false`). If unset, auto-detected from the URL scheme |
+| `MOODLE_CRON_LOG_MAX_MB` | No | `10` | Size (MiB) at which `cron.log` is rotated by the hourly check |
+| `MOODLE_CRON_LOG_KEEP` | No | `3` | Number of rotated `cron.log` archives kept |
+| `MOODLE_CRON_LOG` | No | `/var/www/moodledata/cron.log` | Path of the cron log |
+
+## Logging
+
+`cron.log` is written to the `moodledata` volume and is kept bounded
+automatically:
+
+- **every hour at `:07`** the log is rotated once it reaches
+  `MOODLE_CRON_LOG_MAX_MB` (default 10 MB);
+- **every day at 03:15** (container time, UTC by default) it is rotated
+  regardless of size, keeping the last `MOODLE_CRON_LOG_KEEP` archives
+  (`cron.log.1` … `cron.log.N`, ~40 MB worst case with the defaults).
+
+```bash
+docker exec moodle_app tail -f /var/www/moodledata/cron.log      # live output
+docker exec moodle_app tail -n 100 /var/www/moodledata/cron.log.1 # before the purge
+docker exec moodle_app /usr/local/bin/moodle-cron-logrotate.sh --force  # rotate now
+```
+
+A log that grows much faster than ~40 KB/day points at a repeating error rather
+than missing rotation. Locations, tunables and troubleshooting are documented in
+[`docs/logging.md`](docs/logging.md); the design is in
+[`plans/2026-12-05-cron-log-rotation.md`](plans/2026-12-05-cron-log-rotation.md).
 
 ## Project Structure
 
@@ -196,14 +223,16 @@ moocker/
 ├── Dockerfile                # Image build (PHP 8.5 + Moodle v5.3.0 + Apache)
 ├── .dockerignore             # Build context exclusions
 ├── moodle-entrypoint.sh      # Auto-configuration entrypoint script
+├── moodle-cron-logrotate.sh  # Keeps /var/www/moodledata/cron.log bounded
 ├── manifest.json             # Project metadata and versioning
 ├── LICENSE                   # MIT License
 ├── README.md                 # This file
 ├── docker/
-│   ├── .env                  # Environment variables for Docker Compose
+│   ├── .env.example          # Environment variables template for Docker Compose
 │   ├── docker-compose.yml    # Moodle container orchestration
-│   └── moodledata/           # Mounted volume for Moodle data
+│   └── moodledata/           # Mounted volume for Moodle data (incl. cron.log)
 ├── docs/
+│   ├── logging.md            # Log locations, rotation policy and troubleshooting
 │   └── screenshots/          # README screenshots and capture tooling
 ├── plans/                    # Dated design and implementation notes
 └── .github/                  # CI/CD workflows

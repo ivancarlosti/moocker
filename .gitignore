@@ -1,0 +1,3 @@
+# Local, machine-specific environment configuration.
+# Copy docker/.env.example to docker/.env and adjust the values there.
+docker/.env

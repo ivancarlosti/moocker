@@ -66,11 +66,21 @@ RUN mkdir -p /var/www/moodledata \
 COPY moodle-entrypoint.sh /usr/local/bin/moodle-entrypoint.sh
 RUN chmod +x /usr/local/bin/moodle-entrypoint.sh
 
+# Copy cron log rotation helper (keeps /var/www/moodledata/cron.log bounded)
+COPY moodle-cron-logrotate.sh /usr/local/bin/moodle-cron-logrotate.sh
+RUN chmod +x /usr/local/bin/moodle-cron-logrotate.sh
+
 # Moodle cron job — runs every minute to process background tasks (email, backups, etc.)
-RUN echo '* * * * * www-data /usr/local/bin/php /var/www/html/admin/cli/cron.php >> /var/www/moodledata/cron.log 2>&1' \
+# The log is size-checked hourly and force-rotated once a day so it can never fill
+# the mounted moodledata volume. /etc/cron.d is the single source of truth: the job
+# must NOT also be installed into www-data's user crontab, because that file has no
+# user column and only produced "/bin/sh: www-data: not found" noise in cron.log.
+RUN printf '%s\n' \
+      '* * * * * www-data /usr/local/bin/php /var/www/html/admin/cli/cron.php >> /var/www/moodledata/cron.log 2>&1' \
+      '7 * * * * www-data /usr/local/bin/moodle-cron-logrotate.sh' \
+      '15 3 * * * www-data /usr/local/bin/moodle-cron-logrotate.sh --force' \
     > /etc/cron.d/moodle \
-    && chmod 0644 /etc/cron.d/moodle \
-    && crontab -u www-data /etc/cron.d/moodle
+    && chmod 0644 /etc/cron.d/moodle
 
 # Update Apache configuration to point to Moodle public directory
 # Moodle 5.0+ requires DocumentRoot to be /var/www/html/public

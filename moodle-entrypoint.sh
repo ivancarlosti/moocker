@@ -100,6 +100,44 @@ chmod 644 "$CONFIG_FILE"
 
 echo ">>> config.php written."
 
+# --- Cron log rotation -------------------------------------------------------
+# Jobs scheduled from /etc/cron.d do not inherit the container environment, so
+# optional rotation overrides are persisted to a file that
+# /usr/local/bin/moodle-cron-logrotate.sh sources on every run.
+CRON_CONF_FILE="/etc/moodle-cron.conf"
+rm -f "$CRON_CONF_FILE"
+if [ -n "${MOODLE_CRON_LOG:-}" ] || [ -n "${MOODLE_CRON_LOG_MAX_MB:-}" ] || [ -n "${MOODLE_CRON_LOG_KEEP:-}" ]; then
+    : > "$CRON_CONF_FILE"
+    if [ -n "${MOODLE_CRON_LOG:-}" ]; then
+        echo "MOODLE_CRON_LOG=${MOODLE_CRON_LOG}" >> "$CRON_CONF_FILE"
+    fi
+    if [ -n "${MOODLE_CRON_LOG_MAX_MB:-}" ]; then
+        echo "MOODLE_CRON_LOG_MAX_MB=${MOODLE_CRON_LOG_MAX_MB}" >> "$CRON_CONF_FILE"
+    fi
+    if [ -n "${MOODLE_CRON_LOG_KEEP:-}" ]; then
+        echo "MOODLE_CRON_LOG_KEEP=${MOODLE_CRON_LOG_KEEP}" >> "$CRON_CONF_FILE"
+    fi
+    chmod 0644 "$CRON_CONF_FILE"
+    echo ">>> Cron log rotation overrides: $(tr '\n' ' ' < "$CRON_CONF_FILE")"
+else
+    echo ">>> Cron log rotation: hourly size check, daily purge at 03:15 UTC, 3 archives."
+fi
+
+# Older images also installed the same cron job into www-data's user crontab.
+# That file has no user column, so the "www-data" token was parsed as part of the
+# command and every minute wrote "/bin/sh: www-data: not found" into cron.log.
+# /etc/cron.d/moodle is the single source of truth — strip the duplicate on start.
+if crontab -u www-data -l 2>/dev/null | grep -q 'admin/cli/cron.php'; then
+    echo ">>> Removing duplicate cron.php entry from www-data's user crontab..."
+    crontab -u www-data -l 2>/dev/null | grep -v 'admin/cli/cron.php' > /tmp/www-data-crontab || true
+    if [ -s /tmp/www-data-crontab ]; then
+        crontab -u www-data /tmp/www-data-crontab || true
+    else
+        crontab -r -u www-data 2>/dev/null || true
+    fi
+    rm -f /tmp/www-data-crontab
+fi
+
 # Start cron daemon for Moodle background tasks (email delivery, backups, etc.)
 echo ">>> Starting cron daemon..."
 cron
