@@ -1,3 +1,10 @@
+## [6.0.4](https://github.com/ivancarlosti/moocker/compare/v6.0.3...v6.0.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **cron:** bound cron.log growth and drop duplicate crontab entry ([209b569](https://github.com/ivancarlosti/moocker/commit/209b5690015f544b287713e32d9d99a9aa903bb6))
+
 ## [6.0.3](https://github.com/ivancarlosti/moocker/compare/v6.0.2...v6.0.3) (2026-12-05)
 
 
