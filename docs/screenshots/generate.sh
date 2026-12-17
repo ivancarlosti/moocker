@@ -3,7 +3,7 @@
 # Regenerates the screenshots in this folder.
 #
 # Builds the Moocker image from the repository Dockerfile, boots it next to a
-# throwaway MariaDB 11.4 container, installs Moodle through the CLI, seeds demo
+# throwaway MariaDB 12.3.4 container, installs Moodle through the CLI, seeds demo
 # courses/users and drives a headless Chrome through the pages referenced from
 # the root README.
 #
@@ -25,7 +25,7 @@ REPO_ROOT="$(cd ../.. && pwd)"
 trap 'status=$?; echo "[generate] failed at line ${LINENO} with status ${status}" >&2' ERR
 
 IMAGE="${MOOCKER_IMAGE:-moocker:screenshots}"
-DB_IMAGE="${MOOCKER_DB_IMAGE:-mariadb:11.4}"
+DB_IMAGE="${MOOCKER_DB_IMAGE:-mariadb:12.3.4}"
 PORT="${MOOCKER_PORT:-24430}"
 BASE_URL="${MOOCKER_BASE_URL:-http://localhost:${PORT}}"
 CONTAINER="${MOOCKER_CONTAINER:-moocker-screenshots}"

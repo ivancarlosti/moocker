@@ -1,6 +1,6 @@
 # PHP version used for the base image. Override at build time when needed:
 #   docker build --build-arg PHP_VERSION=8.4 -t moocker .
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.5.13
 FROM php:${PHP_VERSION}-apache
 
 # Install required packages and PHP extensions
@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.11.4 /usr/bin/composer /usr/bin/composer
 
 # Set recommended OPcode cache for Moodle
 RUN { \

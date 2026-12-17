@@ -14,7 +14,7 @@ The script:
 
 1. builds `moocker:screenshots` from the repository `Dockerfile`
    (unless `MOOCKER_IMAGE` points at an existing image);
-2. starts a throwaway `mariadb:11.4` container and a Moocker container on
+2. starts a throwaway `mariadb:12.3.4` container and a Moocker container on
    `http://localhost:24430`;
 3. installs Moodle through `admin/cli/install_database.php`;
 4. seeds a category, three courses, five learners, enrolments and named
@@ -36,7 +36,7 @@ Requirements: Docker, Node.js >= 20 and Google Chrome (or Chromium).
 | `MOOCKER_COURSE_ID` | detected | Course id used for `course.png` when capturing an existing instance. |
 | `MOOCKER_CATEGORY_ID` | detected | Category id used for `course-management.png` when capturing an existing instance. |
 | `MOOCKER_ADMIN_USER` / `MOOCKER_ADMIN_PASSWORD` | `admin` / `Moocker-Screenshots-2026!` | Login used for the captures. |
-| `MOOCKER_DB_IMAGE` | `mariadb:11.4` | Database image. |
+| `MOOCKER_DB_IMAGE` | `mariadb:12.3.4` | Database image. |
 | `MOOCKER_KEEP` | `0` | Set to `1` to leave the containers, network and volume in place for debugging. |
 | `PW_CHANNEL` | `chrome` | Playwright browser channel. |
 

@@ -1,6 +1,6 @@
 # Moocker
 
-A Docker-based Moodle training system `v5.3.0` on PHP `8.5` with Apache.
+A Docker-based Moodle training system `v5.3.2` on PHP `8.5.13` with Apache.
 
 <!-- buttons -->
 [![Stars](https://img.shields.io/github/stars/ivancarlosti/moocker?label=⭐%20Stars&color=gold&style=flat)](https://github.com/ivancarlosti/moocker/stargazers)
@@ -16,15 +16,15 @@ A Docker-based Moodle training system `v5.3.0` on PHP `8.5` with Apache.
 <!-- endbuttons -->
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Moocker dashboard running Moodle 5.3 on PHP 8.5" width="880">
+  <img src="docs/screenshots/dashboard.png" alt="Moocker dashboard running Moodle 5.3.2 on PHP 8.5.13" width="880">
 </p>
 
 ## Overview
 
 This project provides a production-ready Docker image for Moodle with the following features:
 
-- **PHP 8.5** with Apache and Moodle-optimized extensions (`mysqli`, `zip`, `gd`, `intl`, `soap`, `opcache`, `exif`)
-- **OPcache** pre-configured with Moodle-recommended values (compiled into the PHP 8.5 binary, enabled via INI)
+- **PHP 8.5.13** with Apache and Moodle-optimized extensions (`mysqli`, `zip`, `gd`, `intl`, `soap`, `opcache`, `exif`)
+- **OPcache** pre-configured with Moodle-recommended values (compiled into the PHP 8.5.13 binary, enabled via INI)
 - **PHP limits** tuned: `memory_limit=512M`, `max_execution_time=300`, `post_max_size=50M`, `upload_max_filesize=50M`, `max_input_vars=5000`
 - **Automatic entrypoint** that generates `config.php` from environment variables, purges stale caches, runs pending upgrades via CLI, starts the cron daemon, and launches Apache
 - **Automatic SSL Proxy detection**: if `MOODLE_URL` uses `https://`, `sslproxy` is enabled automatically, preventing redirect loops behind reverse proxies
@@ -89,14 +89,14 @@ Both the PHP runtime and the Moodle tag are build arguments:
 ```bash
 docker build \
   --build-arg PHP_VERSION=8.4 \
-  --build-arg MOODLE_VERSION=v5.3.0 \
+  --build-arg MOODLE_VERSION=v5.3.2 \
   -t moocker:php84 .
 ```
 
 | Argument | Default | Description |
 |---|---|---|
-| `PHP_VERSION` | `8.5` | PHP base image tag (`<version>-apache`, Debian-based) |
-| `MOODLE_VERSION` | `v5.3.0` | Moodle Git tag, branch or commit to clone |
+| `PHP_VERSION` | `8.5.13` | PHP base image tag (`<version>-apache`, Debian-based) |
+| `MOODLE_VERSION` | `v5.3.2` | Moodle Git tag, branch or commit to clone |
 
 > PHP's current base images (8.4 and 8.5) compile OPcache into the binary; the
 > Dockerfile detects that and only builds the shared OPcache extension when the
@@ -220,7 +220,7 @@ than missing rotation. Locations, tunables and troubleshooting are documented in
 
 ```
 moocker/
-├── Dockerfile                # Image build (PHP 8.5 + Moodle v5.3.0 + Apache)
+├── Dockerfile                # Image build (PHP 8.5.13 + Moodle v5.3.2 + Apache)
 ├── .dockerignore             # Build context exclusions
 ├── moodle-entrypoint.sh      # Auto-configuration entrypoint script
 ├── moodle-cron-logrotate.sh  # Keeps /var/www/moodledata/cron.log bounded
