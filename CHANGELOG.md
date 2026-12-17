@@ -1,3 +1,5 @@
+## [6.0.5](https://github.com/ivancarlosti/moocker/compare/v6.0.4...v6.0.5) (2026-12-17)
+
 ## [6.0.4](https://github.com/ivancarlosti/moocker/compare/v6.0.3...v6.0.4) (2026-12-05)
 
 
